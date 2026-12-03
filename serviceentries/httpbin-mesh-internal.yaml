@@ -1,0 +1,26 @@
+# Same shape as the ServiceEntry that Solo Istio peering generates for a global service
+# (autogen.<ns>.<svc> in istio-system, host <svc>.<ns>.mesh.internal), selecting
+# WorkloadEntries by label. The peering labels make enterprise kgateway alias the
+# Hostname into the httpbin namespace, so the HTTPRoute there can reference it.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: autogen.httpbin.httpbin
+  namespace: istio-system
+  labels:
+    solo.io/service-scope: global
+    solo.io/parent-service: httpbin
+    solo.io/parent-service-namespace: httpbin
+spec:
+  hosts:
+    - httpbin.httpbin.mesh.internal
+  location: MESH_INTERNAL
+  resolution: STATIC
+  ports:
+    - name: http
+      number: 8000
+      protocol: HTTP
+      targetPort: 8080
+  workloadSelector:
+    labels:
+      app: httpbin-peered

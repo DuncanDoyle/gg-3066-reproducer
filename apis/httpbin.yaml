@@ -1,0 +1,32 @@
+# httpbin is only the process behind the WorkloadEntries. Nothing routes to this Service;
+# it exists so the pod has a stable label to look up its IP.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: httpbin
+  namespace: httpbin
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpbin
+  namespace: httpbin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: httpbin
+  template:
+    metadata:
+      labels:
+        app: httpbin
+    spec:
+      serviceAccountName: httpbin
+      containers:
+        - name: httpbin
+          image: docker.io/mccutchen/go-httpbin:v2.6.0
+          imagePullPolicy: IfNotPresent
+          command: [ go-httpbin ]
+          args: [ "-port", "8080" ]
+          ports:
+            - containerPort: 8080   # nothing listens on 9999, see the unhealthy WorkloadEntry

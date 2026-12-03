@@ -1,0 +1,32 @@
+# setup.sh replaces __HTTPBIN_POD_IP__ with the httpbin pod IP.
+#
+# A healthy endpoint: httpbin listening on 8080.
+apiVersion: networking.istio.io/v1
+kind: WorkloadEntry
+metadata:
+  name: httpbin-healthy
+  namespace: istio-system
+  labels:
+    app: httpbin-peered
+spec:
+  address: __HTTPBIN_POD_IP__
+  ports:
+    http: 8080
+---
+# BUG: the endpoint that peering marks unhealthy, like a remote pod that is terminating.
+# Port 9999 is closed, so it refuses connections like an app in graceful shutdown.
+# Expected: kgateway drops this endpoint (or programs it unhealthy), as istiod and ztunnel do.
+# Actual:   kgateway programs it HEALTHY and the gateway load balances requests onto it.
+apiVersion: networking.istio.io/v1
+kind: WorkloadEntry
+metadata:
+  name: httpbin-unhealthy
+  namespace: istio-system
+  annotations:
+    solo.io/endpoint-status: unheathy   # <-- the exact value Solo Istio peering writes (sic)
+  labels:
+    app: httpbin-peered
+spec:
+  address: __HTTPBIN_POD_IP__
+  ports:
+    http: 9999

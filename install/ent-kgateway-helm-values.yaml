@@ -1,0 +1,5 @@
+controller:
+  logLevel: info
+  # Enables the ServiceEntry/Hostname backend plugin, which turns WorkloadEntries into endpoints.
+  extraEnv:
+    KGW_ENABLE_ISTIO_INTEGRATION: "true"
