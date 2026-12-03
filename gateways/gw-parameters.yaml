@@ -8,3 +8,8 @@ spec:
     envoyContainer:
       bootstrap:
         logLevel: info
+    podTemplate:
+      extraAnnotations:
+        # Marks the gateway as enrolled in ambient, as multicluster ingress requires. istio-cni
+        # sets this on enrolled pods; there is no istio-cni here, so the reproducer sets it.
+        ambient.istio.io/redirection: enabled

@@ -55,6 +55,7 @@ The `2.2.x` branch already has `PromoteWorkloadEntryAnnotations` and `PeeringAli
 ## Notes
 
 - The ServiceEntry plugin only runs with `KGW_ENABLE_ISTIO_INTEGRATION=true` (`install/ent-kgateway-helm-values.yaml`).
+- The gateway pod carries `ambient.istio.io/redirection: enabled` (`gateways/gw-parameters.yaml`), as multicluster ingress requires. There is no istio-cni here, so the reproducer sets it directly. Enterprise's peering endpoint handling only runs for such gateways.
 - The `Hostname` backendRef resolves from the `httpbin` namespace only because of the `solo.io/parent-service*` labels on the ServiceEntry (enterprise `PeeringAliaser`).
 - The issue's 10-second hang after the pod is deleted needs a real flat-network multicluster setup to show. The root cause is the same.
 
